@@ -1,0 +1,32 @@
+{
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.project.referencedLibraries": [
+        "/mnt/e/Documents/_projects/coding/bdj-sdk/target/lib/rt.jar",
+        "/mnt/e/Documents/_projects/coding/bdj-sdk/target/lib/bdjstack.jar"
+    ],
+    // "java.format.settings.url": ".vscode/java-formatter.xml"
+    "java.format.settings.url": ".vscode/eclipse-java-google-style.xml",
+    "java.format.settings.profile": "GoogleStyle",
+    "java.configuration.updateBuildConfiguration": "interactive",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-1.8",
+            "path": "/mnt/e/Documents/_projects/coding/bdj-sdk/host/jdk8",
+            "sources": "/mnt/e/Documents/_projects/coding/bdj-sdk/host/jdk8/src.zip",
+            "javadoc": "https://docs.oracle.com/javase/8/docs/api",
+            "default": true
+        },
+        {
+            "name": "JavaSE-11",
+            "path": "/mnt/e/Documents/_projects/coding/bdj-sdk/host/jdk11",
+            "sources": "/mnt/e/Documents/_projects/coding/bdj-sdk/host/jdk11/lib/src.zip",
+            "javadoc": "https://docs.oracle.com/en/java/javase/11/docs/api",
+        },
+    ],
+    "java.jdt.ls.java.home": "/mnt/e/Documents/_projects/coding/bdj-sdk/host/jdk8",
+    "java.maven.downloadSources": false,
+    "java.errors.incompleteClasspath.severity": "ignore",
+    "java.configuration.maven.notCoveredPluginExecutionSeverity": "ignore",
+}
