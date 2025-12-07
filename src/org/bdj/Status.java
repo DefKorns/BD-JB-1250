@@ -13,7 +13,7 @@ public class Status {
             LOGGER = new RemoteLogger(18194, 1000);
             LOGGER.start();
             try {
-                //Give some time for log client
+                // Give some time for log client
                 Thread.sleep(1000);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();

@@ -15,8 +15,9 @@ import java.util.Vector;
 
 
 public class Screen extends Container {
-    private static final long serialVersionUID = 0x4141414141414141L;
-    private final Font FONT = new Font(null, Font.PLAIN, 17);
+    // private static final long serialVersionUID = 0x4141414141414141L;
+    private static final long serialVersionUID = 4702111234474983745L;
+    private final Font FONT = new Font(null, Font.PLAIN, 20);
     private final Vector messages = new Vector();
     private static final Screen instance = new Screen();
     private volatile boolean isPainting = false;
@@ -25,16 +26,16 @@ public class Screen extends Container {
 
     private Screen() {
         super();
-        setBackground(Color.BLACK);
+        setBackground(new Color(9, 35, 64));
         setForeground(Color.WHITE);
-        
+
         // Add component listener to track visibility
         addComponentListener(new ComponentAdapter() {
             public void componentShown(ComponentEvent e) {
                 isVisible = true;
                 safeRepaint();
             }
-            
+
             public void componentHidden(ComponentEvent e) {
                 isVisible = false;
             }
@@ -61,17 +62,17 @@ public class Screen extends Container {
         if (msg == null) {
             msg = "null";
         }
-        
+
         synchronized (messages) {
             if (replaceLast && messages.size() > 0) {
                 messages.removeElementAt(messages.size() - 1);
             }
             messages.addElement(msg);
-            
+
             while (messages.size() > 46) {
                 messages.removeElementAt(0);
             }
-            
+
             isDirty = true;
         }
 
@@ -79,7 +80,7 @@ public class Screen extends Container {
             safeRepaint();
         }
     }
-    
+
 
     private void safeRepaint() {
         if (EventQueue.isDispatchThread()) {
@@ -98,7 +99,7 @@ public class Screen extends Container {
             });
         }
     }
-    
+
 
     public void update(Graphics g) {
         paint(g);
@@ -114,7 +115,7 @@ public class Screen extends Container {
             print("null exception", true, false);
             return;
         }
-        
+
         StringTokenizer st;
         StringBuffer sb;
 
@@ -152,7 +153,7 @@ public class Screen extends Container {
                 }
                 stackLines.addElement(sb.toString());
             }
-            
+
             synchronized (messages) {
                 for (int i = 0; i < stackLines.size(); i++) {
                     String line = (String) stackLines.elementAt(i);
@@ -161,7 +162,7 @@ public class Screen extends Container {
             }
 
             safeRepaint();
-            
+
         } catch (IOException ioEx) {
             printThrowable(e);
             throw new RuntimeException("Another exception occurred while printing stacktrace. " + ioEx.getClass().getName() + ": " + ioEx.getMessage());
@@ -185,21 +186,21 @@ public class Screen extends Container {
         if (g == null) {
             return;
         }
-        
+
         Vector messagesCopy;
         boolean needsAnotherRepaint = false;
-        
+
         synchronized (messages) {
             // If already painting, just return
             if (isPainting) {
                 return;
             }
-            
+
             // If nothing to paint, return
             if (!isDirty && messages.isEmpty()) {
                 return;
             }
-            
+
             isPainting = true;
             isDirty = false;
 
@@ -209,15 +210,15 @@ public class Screen extends Container {
         try {
             g.setColor(getBackground());
             g.fillRect(0, 0, getWidth(), getHeight());
-            
+
             g.setFont(FONT);
             g.setColor(getForeground());
 
             int fontHeight = g.getFontMetrics().getHeight();
-            
+
             int x = 8;
             int y = 23;
-            
+
             for (int i = 0; i < messagesCopy.size(); i++) {
                 String msg = (String) messagesCopy.elementAt(i);
                 if (msg != null && y < getHeight()) {
@@ -225,29 +226,29 @@ public class Screen extends Container {
                     y += fontHeight;
                 }
             }
-            
+
         } finally {
             synchronized (messages) {
                 isPainting = false;
-                
+
                 // Check if more messages were added while painting
                 if (isDirty) {
                     needsAnotherRepaint = true;
                 }
             }
-            
+
             // Schedule another repaint if needed, outside the synchronized block
             if (needsAnotherRepaint) {
                 safeRepaint();
             }
         }
     }
-    
+
 
     public static void clear() {
         getInstance().clearMessages();
     }
-    
+
     public void clearMessages() {
         synchronized (messages) {
             messages.removeAllElements();
@@ -255,5 +256,5 @@ public class Screen extends Container {
         }
         safeRepaint();
     }
-    
+
 }
