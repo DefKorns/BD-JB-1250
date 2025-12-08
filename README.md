@@ -1,7 +1,6 @@
 # BD-JB-1252
 BD-JB for up to PS4 12.50 - 12.52  
-~~This might be the exploit that was reported by TheFlow and patched at 12.52~~  
-Nope TheFlow just confirmed this is not his exploit.  
+![Project Logo](logo.png) 
 
 Just take my early Christmas gift :)  
 
@@ -104,3 +103,4 @@ Replace the BDJO file in `BDMV` when building.
 * [**SiSTRo**](https://github.com/SiSTR0) — [GoldHEN](https://github.com/GoldHEN): [GoldHEN v2.4b18.7](https://ko-fi.com/s/5d29f9e29c).
 
 ---
+
