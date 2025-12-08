@@ -47,20 +47,22 @@ BD_JAR_FILE		:= $(BD_JAR)/00000.jar
 
 #
 # Disc files
+PAYLOAD_JAR_SRC := payloads/poops/Poops.jar
+PAYLOAD_JAR_DST := src/org/bdj/payload.jar
 #
 TMPL_DIRS		:= $(shell find $(AVCHD_RESOURCES)/ -type d)
 TMPL_FILES		:= $(shell find $(AVCHD_RESOURCES)/ -type f)
 DISC_DIRS		:= $(patsubst $(AVCHD_RESOURCES)%,$(DISC)%,$(TMPL_DIRS)) $(BD_JAR)
 DISC_FILES		:= $(patsubst $(AVCHD_RESOURCES)%,$(DISC)%,$(TMPL_FILES)) $(BD_JAR_FILE)
 TOOLCHECKS		:= $(JAVAC) $(JAR) $(MAKEFS) $(BDSIGNER)
-PAYLOAD_JAR_SRC := payloads/poops/Poops.jar
-PAYLOAD_JAR_DST := src/org/bdj/payload.jar
 
-.PHONY: all build check-tools help clean distclean
+.PHONY: all build check-tools help clean distclean iso
 
-all: check-tools $(DISC_LABEL).iso
+all: help
 
 build: check-tools $(DISC_FILES) $(PAYLOAD_JAR_DST)
+	$(RM) -r $(BD_JAR_FILE)
+	$(MAKE) $(BD_JAR_FILE)
 	@echo "All disc files and dependencies are ready (except ISO)."
 
 check-tools:
@@ -69,12 +71,22 @@ check-tools:
 	done
 
 help:
-	@echo "Available targets:"
-	@echo "  all		- Build the disc image (default)"
-	@echo "  build	  - Build everything except the ISO"
-	@echo "  clean	  - Remove build artifacts"
-	@echo "  distclean  - Remove all generated files"
-	@echo "  help	   - Show this help message"
+	@echo "BD-JB-1250 Poops Makefile Help"
+	@echo ""
+	@echo "Targets:"
+	@echo "  all			- Show this help message (default)"
+	@echo "  build			- Build everything except the ISO (payloads/poops and disc files)"
+	@echo "  iso			- Build only the ISO image (requires all dependencies built)"
+	@echo "  clean			- Remove build artifacts"
+	@echo "  distclean		- Remove all generated files, including payloads/poops outputs"
+	@echo "  help			- Show this help message"
+	@echo ""
+	@echo "Usage examples:"
+	@echo "  make clean		# Remove build artifacts"
+	@echo "  make build		# Build payloads/poops and all disc files, but not the ISO"
+	@echo "  make distclean	# Remove all generated files including payloads/poops"
+	@echo "  make iso		# Build only the ISO image (after 'make build')"
+
 
 $(PAYLOAD_JAR_SRC):
 	$(MAKE) -C payloads/poops
@@ -93,11 +105,13 @@ $(BD_JAR_FILE): $(DISC) $(SOURCES)
 $(DISC)/%: $(DISC)
 	cp $(AVCHD_RESOURCES)/$* $@
 
+iso: check-tools $(DISC_LABEL).iso
+
 $(DISC_LABEL).iso: $(DISC_FILES)
 	$(MAKEFS) -m 16m -t udf -o T=bdre,v=2.50,L=$(DISC_LABEL) $@ $(DISC)
 
 clean:
-	$(RM) -rf META-INF $(DISC_LABEL).iso $(DISC) \
+	$(RM) -r META-INF $(DISC_LABEL).iso $(DISC) \
 		src/org/bdj/*.class \
 		src/org/bdj/sandbox/*.class \
 		src/org/bdj/api/*.class
