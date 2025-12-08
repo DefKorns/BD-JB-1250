@@ -1,5 +1,5 @@
-# BD-JB-1250
-BD-JB for up to PS4 12.50  
+# BD-JB-1252
+BD-JB for up to PS4 12.50 - 12.52  
 ~~This might be the exploit that was reported by TheFlow and patched at 12.52~~  
 Nope TheFlow just confirmed this is not his exploit.  
 
@@ -11,21 +11,18 @@ You need to turn off **"Disable Pop-ups while playing video"** on notification s
 
 ---
 
-## Lapse Exploit (Firmware 9.00 – 12.02 Only)
+## Poops Exploit (Firmware 12.02 - 12.52)
 
 ---
 
 ### 1. Release Contents
 
-You will find **two ISOs** in the release:
+You will find **ISO** in the release:
 
-* **`Lapse.iso`** — Contains the Lapse JAR payload built in.
+* **`Poops.iso`** — Contains the Poops JAR payload built in.
 
   * Automatically loads `payload.bin` in USB and copies it to `/data/payload.bin`.
   * BinLoader always listens to 9020 regardless of whether `payload.bin` is found or not.
-* **`RemoteJarLoader.iso`** — Allows you to send your own JAR payload via port **9025**.
-
-  * If you want the same behavior as `Lapse.iso` while using this, send **`Lapse.jar`** as the payload.
 
 ---
 
@@ -33,10 +30,7 @@ You will find **two ISOs** in the release:
 
 * Format as **exFAT** or **FAT32**.
 * Place your homebrew enabler payload (e.g. GoldHEN, ps4-hen) at the root and rename it to `payload.bin`
-* For `Lapse.iso`: payload.bin will be loaded automatically.
-* For `RemoteJarLoader.iso`:
-
-  * Send a custom JAR payload, or send **Lapse.jar** to mimic `Lapse.iso`’s behavior.
+* For `Poops.iso`: payload.bin will be loaded automatically.
 
 ---
 
@@ -55,11 +49,10 @@ You will find **two ISOs** in the release:
 **Step-by-step:**
 
 1. Insert the **USB drive first**.
-2. Insert the **Blu-ray disc** (burned with `Lapse.iso` or `RemoteJarLoader.iso`).
+2. Insert the **Blu-ray disc** (burned with `Poops.iso`).
 3. Wait for payload delivery:
 
-   * With **Lapse.iso**: payload.bin loads from USB → /data/payload.bin (If USB is not plugged in)
-   * With **RemoteJarLoader**: send JAR payload to port **9025**.
+   * With **Poops.iso**: payload.bin loads from USB → /data/payload.bin (If USB is not plugged in)
 4. If exploit fails → **Restart the PS4** before retrying.
 
    * Do **not** simply reopen the BD-J app — stability will drop.
@@ -83,27 +76,11 @@ You will find **two ISOs** in the release:
 * **macOS**: Use **[BD-SimpleBurn](https://github.com/C4ndyF1sh/BD-SimpleBurn)**.
 ---
 
-### 7. Adding AIO fixes to Lapse.iso  
-The AIO fixes resolve black screen and save data corruption issues in certain games.  
-**This is only needed for Lapse 1.0, 1.1 and 1.1b** as of 1.2 the fixes are included in the ISO.  
-Do not use any other AIO related fix or plugins with this.  
-
-Video Explanation by @MODDED_WARFARE  
-https://youtu.be/8LJ4ZFjr2Rw
-
-1. Load payload.bin (goldhen or ps4-hen) normally from USB.
-2. Send "[aiofix_network.elf](https://github.com/Gezine/BD-JB-1250/blob/main/payloads/lapse/src/org/bdj/external/aiofix_network.elf)" to HEN's BinLoader using network after HEN is initialized.  
-3. You will get AIO patch completed notification.
-4. You need to send this elf file everytime you run Lapse exploit.  
-5. Or make elf to plugin to load automatically when HEN is loaded.   
----
-
-### 8. Summary Table
+### 7. Summary Table
 
 | ISO Type               | What it Does              | Ports Used           | Payload Behavior                                            |
 | --------------------- | ------------------------- | ------------------- | ---------------------------------------------------------- |
-| Lapse.iso             | Built-in Lapse JAR payload | 9020 (if bin missing) | Loads `payload.bin` inside USB → `/data/payload.bin`         |
-| RemoteJarLoader.iso   | Custom JAR payload         | 9025                  | Send `Lapse.jar` for default Lapse behavior or your own JAR |
+| Poops.iso             | Built-in Poops JAR payload | 9020 (if bin missing) | Loads `payload.bin` inside USB → `/data/payload.bin`         |
 
 ---
 
@@ -117,44 +94,13 @@ Replace the BDJO file in `BDMV` when building.
 
 ### 10. Credits
 
-* **[TheFlow](https://github.com/theofficialflow)** — BD-JB documentation & native code execution sources.
-* **[hammer-83](https://github.com/hammer-83)** — PS5 Remote JAR Loader reference.
-* **[john-tornblom](https://github.com/john-tornblom)** — [BDJ-SDK](https://github.com/john-tornblom/bdj-sdk) and [ps4-payload-sdk](https://github.com/ps4-payload-dev/sdk) used for compilation.
-* **[shahrilnet, null\_ptr](https://github.com/shahrilnet/remote_lua_loader)** — Lua Lapse implementation, without which BD-J Lapse was impossible.
+* [**TheFlow**](https://github.com/theofficialflow) — [BD-JB](https://github.com/TheOfficialFloW/bd-jb) and [__sys_netcontrol](https://gist.github.com/TheOfficialFloW/7174351201b5260d7780780f4059bebf) (Poopsploit) exploits.
+* **abc** — Lapse kernel exploit and AIO fix.
+* **[John Törnblom](https://github.com/john-tornblom)** — [BDJ-SDK](https://github.com/john-tornblom/bdj-sdk) and [ps4-payload-sdk](https://github.com/ps4-payload-dev/sdk) used for compilation.
+* [**Gezine**](https://github.com/gezine) — [BD-JB-1250](https://github.com/Gezine/BD-JB-1250):  Lapse and AIO fix PS4 implementation.
+* [**15432**](https://github.com/15432) — [HenLoader_LP](https://github.com/GoldHEN/henloader_lp): Poopsploit PS4 implementation.
+* [**Kimari**](https://github.com/kimariin) — [BlueLoader](https://github.com/kimariin/BlueLoader): BDJ build environment.
+* [**sleirsgoevy**](https://github.com/sleirsgoevy) — [bdj-doom](https://github.com/sleirsgoevy/bdj-doom): Java console.
+* [**SiSTRo**](https://github.com/SiSTR0) — [GoldHEN](https://github.com/GoldHEN): [GoldHEN v2.4b18.7](https://ko-fi.com/s/5d29f9e29c).
 
 ---
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
