@@ -5,12 +5,12 @@
     <modelVersion>4.0.0</modelVersion>
 
     <groupId>org.bdj</groupId>
-    <artifactId>henloader-lp</artifactId>
+    <artifactId>Poopsloader</artifactId>
     <version>1.0.0</version>
     <packaging>jar</packaging>
 
-    <name>HenLoader LP</name>
-    <description>HenLoader LP Java BDJ Project</description>
+    <name>Poops BD-JB-1252</name>
+    <description>Poops BD-JB-1252 Project</description>
 
     <properties>
         <maven.compiler.source>1.4</maven.compiler.source>

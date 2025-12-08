@@ -228,8 +228,7 @@ public class Poops {
                 iovThreads[i].interrupt();
                 try {
                     iovThreads[i].join();
-                } catch (Exception e) {
-                }
+                } catch (Exception e) {}
             }
         }
         for (int i = 0; i < UIO_THREAD_NUM; i++) {
@@ -237,8 +236,7 @@ public class Poops {
                 uioThreads[i].interrupt();
                 try {
                     uioThreads[i].join();
-                } catch (Exception e) {
-                }
+                } catch (Exception e) {}
             }
         }
         if (previousCore >= 0 && previousCore != 4) {
@@ -707,7 +705,7 @@ public class Poops {
         kwrite64(fdt_ofiles + uafSock * FILEDESCENT_SIZE, 0);
         int removed = 0;
         Int32Array ss = new Int32Array(2);
-        for (int i = 0; i < 0x1000; i++) {
+        for (int i = 0; i < UAF_TRIES; i++) {
             int s = socket(AF_UNIX, SOCK_STREAM, 0);
             if (fget(s) == uafFile) {
                 kwrite64(fdt_ofiles + s * FILEDESCENT_SIZE, 0);
@@ -1123,8 +1121,7 @@ public class Poops {
             while (workersStartedWork < totalWorkers) {
                 try {
                     wait();
-                } catch (InterruptedException e) {
-                }
+                } catch (InterruptedException e) {}
             }
         }
 
@@ -1132,8 +1129,7 @@ public class Poops {
             while (workersFinishedWork < totalWorkers) {
                 try {
                     wait();
-                } catch (InterruptedException e) {
-                }
+                } catch (InterruptedException e) {}
             }
 
             workCommand = -1;
