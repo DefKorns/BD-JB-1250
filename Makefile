@@ -15,18 +15,20 @@
 # <http://www.gnu.org/licenses/>.
 
 
-DISC_LABEL := PoopsLoader
+DISC_LABEL		:= PoopsLoader
 
 #
 # Host tools
 #
-MAKEFILE_DIR := $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
-BDJSDK_HOME  ?= $(MAKEFILE_DIR)/../../
-BDSIGNER     := $(BDJSDK_HOME)/host/bin/bdsigner
-MAKEFS       := $(BDJSDK_HOME)/host/bin/makefs
-JAVA8_HOME    ?= $(BDJSDK_HOME)/host/jdk8
-JAVAC        := $(JAVA8_HOME)/bin/javac
-JAR          := $(JAVA8_HOME)/bin/jar
+MAKEFILE_DIR	:= $(dir $(realpath $(lastword $(MAKEFILE_LIST))))
+BDJSDK_HOME		?= $(MAKEFILE_DIR)/../../
+BDSIGNER		:= $(BDJSDK_HOME)/host/bin/bdsigner
+MAKEFS			:= $(BDJSDK_HOME)/host/bin/makefs
+AVCHD_RESOURCES := $(BDJSDK_HOME)/resources/AVCHD
+TARGET_LIB_PATH	:= $(BDJSDK_HOME)/target/lib
+JAVA8_HOME		?= $(BDJSDK_HOME)/host/jdk8
+JAVAC			:= $(JAVA8_HOME)/bin/javac
+JAR				:= $(JAVA8_HOME)/bin/jar
 
 export JAVA8_HOME
 
@@ -34,46 +36,73 @@ export JAVA8_HOME
 #
 # Compilation artifacts
 #
-CLASSPATH		:= $(BDJSDK_HOME)/target/lib/enhanced-stubs.zip:$(BDJSDK_HOME)/target/lib/bdjstack.jar:$(BDJSDK_HOME)/target/lib/rt.jar
+CLASSPATH		:= $(TARGET_LIB_PATH)/enhanced-stubs.zip:$(TARGET_LIB_PATH)/bdjstack.jar:$(TARGET_LIB_PATH)/rt.jar
 SOURCES			:= $(wildcard src/org/bdj/*.java) \
 					$(wildcard src/org/bdj/sandbox/*.java) \
 					$(wildcard src/org/bdj/api/*.java)
-JFLAGS        	:= -Xlint:-options -source 1.4 -target 1.4
-
+JFLAGS			:= -Xlint:-options -source 1.4 -target 1.4
+DISC			:= discdir
+BD_JAR			:= $(DISC)/BDMV/JAR
+BD_JAR_FILE		:= $(BD_JAR)/00000.jar
 
 #
 # Disc files
 #
-TMPL_DIRS  := $(shell find $(BDJSDK_HOME)/resources/AVCHD/ -type d)
-TMPL_FILES := $(shell find $(BDJSDK_HOME)/resources/AVCHD/ -type f)
+TMPL_DIRS		:= $(shell find $(AVCHD_RESOURCES)/ -type d)
+TMPL_FILES		:= $(shell find $(AVCHD_RESOURCES)/ -type f)
+DISC_DIRS		:= $(patsubst $(AVCHD_RESOURCES)%,$(DISC)%,$(TMPL_DIRS)) $(BD_JAR)
+DISC_FILES		:= $(patsubst $(AVCHD_RESOURCES)%,$(DISC)%,$(TMPL_FILES)) $(BD_JAR_FILE)
+TOOLCHECKS		:= $(JAVAC) $(JAR) $(MAKEFS) $(BDSIGNER)
+PAYLOAD_JAR_SRC := payloads/poops/Poops.jar
+PAYLOAD_JAR_DST := src/org/bdj/payload.jar
 
-DISC_DIRS  := $(patsubst $(BDJSDK_HOME)/resources/AVCHD%,discdir%,$(TMPL_DIRS)) \
-              discdir/BDMV/JAR
-DISC_FILES := $(patsubst $(BDJSDK_HOME)/resources/AVCHD%,discdir%,$(TMPL_FILES)) \
-              discdir/BDMV/JAR/00000.jar
+.PHONY: all build check-tools help clean distclean
 
+all: check-tools $(DISC_LABEL).iso
 
-all: $(DISC_LABEL).iso
+build: check-tools $(DISC_FILES) $(PAYLOAD_JAR_DST)
+	@echo "All disc files and dependencies are ready (except ISO)."
 
+check-tools:
+	@for tool in $(TOOLCHECKS); do \
+		command -v $$tool >/dev/null 2>&1 || { echo "Error: $$tool not found"; exit 1; }; \
+	done
 
-discdir:
+help:
+	@echo "Available targets:"
+	@echo "  all		- Build the disc image (default)"
+	@echo "  build	  - Build everything except the ISO"
+	@echo "  clean	  - Remove build artifacts"
+	@echo "  distclean  - Remove all generated files"
+	@echo "  help	   - Show this help message"
+
+$(PAYLOAD_JAR_SRC):
+	$(MAKE) -C payloads/poops
+
+$(PAYLOAD_JAR_DST): $(PAYLOAD_JAR_SRC)
+	cp -u $(PAYLOAD_JAR_SRC) $@
+
+$(DISC):
 	mkdir -p $(DISC_DIRS)
 
-
-discdir/BDMV/JAR/00000.jar: discdir $(SOURCES)
+$(BD_JAR_FILE): $(DISC) $(SOURCES)
 	$(JAVAC) $(JFLAGS) -cp $(CLASSPATH) $(SOURCES)
 	$(JAR) cf $@ -C src/ .
 	$(BDSIGNER) -keystore $(BDJSDK_HOME)/resources/sig.ks $@
 
-
-discdir/%: discdir
-	cp $(BDJSDK_HOME)/resources/AVCHD/$* $@
-
+$(DISC)/%: $(DISC)
+	cp $(AVCHD_RESOURCES)/$* $@
 
 $(DISC_LABEL).iso: $(DISC_FILES)
-	$(MAKEFS) -m 16m -t udf -o T=bdre,v=2.50,L=$(DISC_LABEL) $@ discdir
-
+	$(MAKEFS) -m 16m -t udf -o T=bdre,v=2.50,L=$(DISC_LABEL) $@ $(DISC)
 
 clean:
-	rm -rf META-INF $(DISC_LABEL).iso discdir src/org/bdj/*.class src/org/bdj/sandbox/*.class src/org/bdj/api/*.class
+	$(RM) -rf META-INF $(DISC_LABEL).iso $(DISC) \
+		src/org/bdj/*.class \
+		src/org/bdj/sandbox/*.class \
+		src/org/bdj/api/*.class
 
+distclean: clean
+	$(RM) -r $(PAYLOAD_JAR_SRC) \
+		payloads/poops/src/org/bdj/external/*.class \
+		payloads/poops/src/org/bdj/external/*.o
