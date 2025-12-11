@@ -71,7 +71,7 @@ check-tools:
 	done
 
 help:
-	@echo "BD-JB-1250 Poops Makefile Help"
+	@echo "BD-JB-1252 Poops Makefile Help"
 	@echo ""
 	@echo "Targets:"
 	@echo "  all			- Show this help message (default)"
@@ -117,6 +117,4 @@ clean:
 		src/org/bdj/api/*.class
 
 distclean: clean
-	$(RM) -r $(PAYLOAD_JAR_SRC) \
-		payloads/poops/src/org/bdj/external/*.class \
-		payloads/poops/src/org/bdj/external/*.o
+	$(RM) -r $(PAYLOAD_JAR_SRC) payloads/poops/src/org/bdj/external/*.class

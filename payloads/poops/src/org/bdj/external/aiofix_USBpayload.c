@@ -56,6 +56,83 @@ void send_notification(const char* message) {
     sceKernelSendNotificationRequest(0, &req, sizeof(req), 0);
 }
 
+// aio fix by abc
+int patch_aio(void * kbase) {
+    char search_pattern[] = "7449e9df000000";
+    
+    unsigned long found = kernel_find_pattern((unsigned long)kbase, 0xC00000, search_pattern);
+    
+    if (!found) {
+        return 1;
+    }
+    
+    size_t base_offset = found - (unsigned long)kbase;
+    
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset;
+        u8 patch[] = {0xeb, 0x48};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0x42;
+        u8 nop_patch[] = {0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90, 0x90};
+        kernel_copyin(nop_patch, addr, sizeof(nop_patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0x4a;
+        u8 patch[] = {0x41, 0x83, 0xbf, 0xa0, 0x04, 0x00, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0x58;
+        u8 patch[] = {0x49, 0x8b, 0x87, 0xd0, 0x04, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0x65;
+        u8 patch[] = {0x49, 0x8b, 0xb7, 0xb0, 0x04, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0x7d;
+        u8 patch[] = {0x49, 0x8b, 0x87, 0x40, 0x05, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0x8a;
+        u8 patch[] = {0x49, 0x8b, 0xb7, 0x20, 0x05, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0xa2;
+        u8 patch[] = {0x49, 0x8d, 0xbf, 0xc0, 0x00, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0xae;
+        u8 patch[] = {0x49, 0x8d, 0xbf, 0xe0, 0x00, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0xc1;
+        u8 patch[] = {0x49, 0x8d, 0xbf, 0x00, 0x01, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0xcd;
+        u8 patch[] = {0x49, 0x8d, 0xbf, 0x20, 0x01, 0x00, 0x00};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    {
+        unsigned long addr = (unsigned long)kbase + base_offset + 0xde;
+        u8 patch[] = {0x49, 0x8b, 0xff};
+        kernel_copyin(patch, addr, sizeof(patch));
+    }
+    
+    send_notification("AIO patch completed successfully");
+    return 0;
+}
+
 void setup_payload_paths(const char* payload_filename) {
     snprintf(USB_PAYLOAD_PATHS[0], sizeof(USB_PAYLOAD_PATHS[0]), "/mnt/usb0/%s", payload_filename);
     snprintf(USB_PAYLOAD_PATHS[1], sizeof(USB_PAYLOAD_PATHS[1]), "/mnt/usb1/%s", payload_filename);
@@ -400,7 +477,13 @@ int main() {
     //This is for emergency patch.
     payload99();
     
-    setup_payload_paths("payload.bin");
+    int patch_result = patch_aio((void*)KERNEL_ADDRESS_IMAGE_BASE);
+    
+    if (patch_result == 1) {
+        return 0;
+    } else {
+        setup_payload_paths("payload.bin");
+    }
 
     run_usb_payload_logic();
     
