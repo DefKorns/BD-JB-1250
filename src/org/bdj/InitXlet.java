@@ -26,20 +26,9 @@ public class InitXlet implements Xlet {
         try {
             Payload.execute();
         } catch (Exception e) {
+            Status.printStackTrace("Payload execution failed", e);
         }
 
-        // try {
-        //     Status.println("Triggering sandbox escape exploit...");
-
-        //     if (XletManagerExploit.trigger()) {
-        //         Status.println("Exploit success - sandbox escape achieved");
-        //     } else {
-        //         Status.println("Exploit failed - sandbox still active");
-        //     }
-
-        // } catch (Exception e) {
-        //     Status.printStackTrace("Error when disabling sandbox: ", e);
-        // }
 
         // Do not enable the screen before this point.
         Status.setScreenOutputEnabled(true);
