@@ -1,6 +1,6 @@
 package org.bdj;
 
-// import java.awt.BorderLayout;
+import java.awt.BorderLayout;
 import javax.tv.xlet.Xlet;
 import javax.tv.xlet.XletContext;
 import org.havi.ui.HScene;
@@ -11,8 +11,8 @@ import org.bdj.sandbox.XletManagerExploit;
 public class InitXlet implements Xlet {
     private HScene scene;
     private Screen screen;
-    // private RemoteJarLoader jarLoader;
-    // private Thread jarLoaderThread;
+    private RemoteJarLoader jarLoader;
+    private Thread jarLoaderThread;
     private InternalJarLoader internalJarLoader;
     private Thread internalJarLoaderThread;
     private final String jarLoaderThreadName = "JarLoader";
@@ -48,7 +48,7 @@ public class InitXlet implements Xlet {
         screen.setSize(1920, 1080);
 
         scene = HSceneFactory.getInstance().getDefaultHScene();
-        scene.add(screen, "Center");
+        scene.add(screen, BorderLayout.CENTER);
         scene.validate();
     }
 
@@ -62,25 +62,21 @@ public class InitXlet implements Xlet {
         // Add sanity check
         if (System.getSecurityManager() == null) {
 
-            // boolean UseInternalJar = true;
+            boolean UseInternalJar = true;
 
-            // if (!UseInternalJar) {
-            // try {
-            // jarLoader = new RemoteJarLoader();
-            // jarLoaderThread = new Thread(jarLoader, jarLoaderThreadName);
-            // jarLoaderThread.start();
-            // } catch (Throwable e) {
-            // Status.printStackTrace("Loader startup failed", e);
-            // }
-            // } else {
             try {
-                internalJarLoader = new InternalJarLoader();
-                internalJarLoaderThread = new Thread(internalJarLoader, jarLoaderThreadName);
-                internalJarLoaderThread.start();
+                if (UseInternalJar) {
+                    internalJarLoader = new InternalJarLoader();
+                    internalJarLoaderThread = new Thread(internalJarLoader, jarLoaderThreadName);
+                    internalJarLoaderThread.start();
+                } else {
+                    jarLoader = new RemoteJarLoader();
+                    jarLoaderThread = new Thread(jarLoader, jarLoaderThreadName);
+                    jarLoaderThread.start();
+                }
             } catch (Throwable e) {
                 Status.printStackTrace("Loader startup failed", e);
             }
-            // }
 
         } else {
             Status.println("Sandbox is still activated - not starting loader");
