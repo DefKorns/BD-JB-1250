@@ -14,9 +14,6 @@
 # along with this program; see the file COPYING. If not see
 # <http://www.gnu.org/licenses/>.
 
-
-DISC_LABEL		:= PoopsLoader
-
 #
 # Host tools
 #
@@ -32,7 +29,6 @@ JAR				:= $(JAVA8_HOME)/bin/jar
 
 export JAVA8_HOME
 
-
 #
 # Compilation artifacts
 #
@@ -45,9 +41,11 @@ DISC			:= discdir
 BD_JAR			:= $(DISC)/BDMV/JAR
 BD_JAR_FILE		:= $(BD_JAR)/00000.jar
 
-#
-# Disc files
-PAYLOAD_JAR_SRC := payloads/poops/Poops.jar
+##
+# Disc files (selectable payload)
+PAYLOAD_TYPE ?= poops
+DISC_LABEL		:= $(if $(filter $(PAYLOAD_TYPE),poops),PoopsLoader,LapseLoader)
+PAYLOAD_JAR_SRC := $(if $(filter $(PAYLOAD_TYPE),poops),payloads/poops/Poops.jar,payloads/lapse/Lapse.jar)
 PAYLOAD_JAR_DST := src/org/bdj/payload.jar
 #
 TMPL_DIRS		:= $(shell find $(AVCHD_RESOURCES)/ -type d)
@@ -71,25 +69,30 @@ check-tools:
 	done
 
 help:
-	@echo "BD-JB-1252 Poops Makefile Help"
+	@echo "BD-JB-1252 $(if $(filter $(PAYLOAD_TYPE),poops),Poops,Lapse) Makefile Help"
 	@echo ""
 	@echo "Targets:"
 	@echo "  all			- Show this help message (default)"
-	@echo "  build			- Build everything except the ISO (payloads/poops and disc files)"
+	@echo "  build			- Build everything except the ISO (payloads/$(PAYLOAD_TYPE) and disc files)"
 	@echo "  iso			- Build only the ISO image (requires all dependencies built)"
 	@echo "  clean			- Remove build artifacts"
-	@echo "  distclean		- Remove all generated files, including payloads/poops outputs"
+	@echo "  distclean		- Remove all generated files, including payloads/$(PAYLOAD_TYPE) outputs"
 	@echo "  help			- Show this help message"
 	@echo ""
 	@echo "Usage examples:"
 	@echo "  make clean		# Remove build artifacts"
-	@echo "  make build		# Build payloads/poops and all disc files, but not the ISO"
-	@echo "  make distclean	# Remove all generated files including payloads/poops"
+	@echo "  make build		# Build payloads/$(PAYLOAD_TYPE) and all disc files, but not the ISO"
+	@echo "  make distclean	# Remove all generated files including payloads/$(PAYLOAD_TYPE)"
 	@echo "  make iso		# Build only the ISO image (after 'make build')"
 
-
 $(PAYLOAD_JAR_SRC):
+ifeq ($(PAYLOAD_TYPE),poops)
 	$(MAKE) -C payloads/poops
+else ifeq ($(PAYLOAD_TYPE),lapse)
+	$(MAKE) -C payloads/lapse
+else
+	$(error Unknown PAYLOAD_TYPE: $(PAYLOAD_TYPE))
+endif
 
 $(PAYLOAD_JAR_DST): $(PAYLOAD_JAR_SRC)
 	cp -u $(PAYLOAD_JAR_SRC) $@
@@ -104,6 +107,9 @@ $(BD_JAR_FILE): $(DISC) $(SOURCES)
 
 $(DISC)/%: $(DISC)
 	cp $(AVCHD_RESOURCES)/$* $@
+	if [ "$*" = "BDMV/META/DL/bdmt_eng.xml" ]; then \
+		sed -i 's/HenLoader LP/$(DISC_LABEL)/g' $@; \
+	fi
 
 iso: check-tools $(DISC_LABEL).iso
 
@@ -117,4 +123,5 @@ clean:
 		src/org/bdj/api/*.class
 
 distclean: clean
-	$(RM) -r $(PAYLOAD_JAR_SRC) payloads/poops/src/org/bdj/external/*.class
+	$(RM) -r $(PAYLOAD_JAR_SRC) payloads/$(PAYLOAD_TYPE)/build payloads/$(PAYLOAD_TYPE)/src/org/bdj/external/*.class payloads/references/src/org/bdj/external/*.class
+
