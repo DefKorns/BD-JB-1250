@@ -123,5 +123,5 @@ clean:
 		src/org/bdj/api/*.class
 
 distclean: clean
-	$(RM) -r $(PAYLOAD_JAR_SRC) payloads/$(PAYLOAD_TYPE)/build payloads/$(PAYLOAD_TYPE)/src/org/bdj/external/*.class payloads/references/src/org/bdj/external/*.class
+	$(RM) -r $(PAYLOAD_JAR_SRC) payloads/$(PAYLOAD_TYPE)/build payloads/$(PAYLOAD_TYPE)/src/org/bdj/external/*.class payloads/shared/src/org/bdj/external/*.class
 
