@@ -1,5 +1,5 @@
 target/
 src/org/bdj/payload.jar
 bump_version.sh
-PoopsLoade-working-statshr.iso
+*.iso
 version.mk
